@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion des Tâches</title>
+  <style>
+    table {
+      width: 70%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid black;
+      padding: 8px;
+      text-align: center;
+    }
+    button {
+      padding: 5px 10px;
+      margin: 3px;
+      cursor: pointer;
+    }
+    input {
+      margin: 5px;
+      padding: 5px;
+    }
+    #editForm {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid gray;
+      width: 50%;
+      display: none; 
+    }
+    #b1 {background-color: #e7e7e7; color: black;} /* Gray */
+    #b2 {background-color: #04AA6D;} /* Green */
+    #b3 {background-color: #e7e7e7; color: black;} /* Gray */
+    #b4 {background-color: #f44336;} /* Red */
+
+  </style>
+</head>
+<body>
+  <h2>Gestion des Tâches</h2>
+
+  <input type="text" id="taskInput" placeholder="Nom de la tâche">
+  <input type="text" id="stateInput" placeholder="État de la tâche">
+  <button id="b1" onclick="ajouterTache()">Ajouter</button>
+
+  <table id="taskTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Tache</th>
+        <th>Etat</th>
+        <th>Editer</th>
+        <th>Supprimer</th>
+      </tr>
+    </thead>
+    <tbody>
+    </tbody>
+  </table>
+
+  <div id="editForm">
+    <h3>Modifier la tache</h3>
+    <input type="hidden" id="editId">
+    <input type="text" id="editTask">
+    <input type="text" id="editState">
+    <button id="b2" onclick="updateTache()">Mettre a jour</button>
+    <button id="b3" onclick="annulerEdition()">Annuler</button>
+  </div>
+
+  <script>
+    let tasks = [
+      { id: 1, task: "t1", taskstate: "En cours" },
+      { id: 2, task: "t2", taskstate: "Non commencée" }
+    ];
+
+    function afficherTache() {
+      let tableBody = document.querySelector("#taskTable tbody");
+      tableBody.innerHTML = ""; 
+
+      tasks.forEach(t => {
+        let row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${t.id}</td>
+          <td>${t.task}</td>
+          <td>${t.taskstate}</td>
+          <td><button id="b2" onclick="editerTache(${t.id})">Editer</button></td>
+            <td><button id="b4" onclick="supprimerTache(${t.id})">Supprimer</button></td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    function ajouterTache() {
+      let taskName = document.getElementById("taskInput").value;
+      let taskState = document.getElementById("stateInput").value;
+
+      if (taskName === "" || taskState === "") {
+        alert("Veuillez remplir les deux champs !");
+        return;
+      }
+
+      let newTask = {
+        id: tasks.length + 1, 
+        task: taskName,
+        taskstate: taskState
+      };
+
+      tasks.push(newTask);
+      afficherTache();
+
+      document.getElementById("taskInput").value = "";
+      document.getElementById("stateInput").value = "";
+    }
+
+    function editerTache(id) {
+      let task = tasks.find(t => t.id === id);
+      if (!task) return;
+
+      document.getElementById("editId").value = task.id;
+      document.getElementById("editTask").value = task.task;
+      document.getElementById("editState").value = task.taskstate;
+
+      document.getElementById("editForm").style.display = "block";
+    }
+
+    function updateTache() {
+      let id = parseInt(document.getElementById("editId").value);
+      let newTaskName = document.getElementById("editTask").value;
+      let newTaskState = document.getElementById("editState").value;
+
+      let task = tasks.find(t => t.id === id);
+      if (task) {
+        task.task = newTaskName;
+        task.taskstate = newTaskState;
+      }
+
+      afficherTache();
+
+      document.getElementById("editForm").style.display = "none";
+    }
+
+    function annulerEdition() {
+      document.getElementById("editForm").style.display = "none";
+    }
+    function supprimerTache(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      afficherTache();
+    }
+
+    afficherTache();
+  </script>
+</body>
+</html>
